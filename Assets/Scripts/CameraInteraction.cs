@@ -42,7 +42,10 @@ public class CameraInteraction : MonoBehaviour
         if (target == previous) return;
         descriptionUntil = 0f;
         if (target != null)
-            prompt = "[E] Inspect " + target.name;
+        {
+            string action = target.symbol != null ? "Activate " : "Inspect ";
+            prompt = "[E] " + action + target.name;
+        }
     }
 
     void OnGUI()
