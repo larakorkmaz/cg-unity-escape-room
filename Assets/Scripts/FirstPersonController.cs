@@ -32,14 +32,26 @@ public class FirstPersonController : MonoBehaviour
             return;
         }
 
-        Vector2 look = mouse.delta.ReadValue() * sensitivity;
+        LookAround(mouse.delta.ReadValue());
+        MovePlayer(keys);
+    }
+
+    void LookAround(Vector2 mouseDelta)
+    {
+        if (mouseDelta == Vector2.zero) return;
+
+        Vector2 look = mouseDelta * sensitivity;
         transform.Rotate(0, look.x, 0);
         pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
         view.localRotation = Quaternion.Euler(pitch, 0, 0);
+    }
 
+    void MovePlayer(Keyboard keys)
+    {
         float x = keys.dKey.ReadValue() - keys.aKey.ReadValue();
         float z = keys.wKey.ReadValue() - keys.sKey.ReadValue();
         Vector3 direction = transform.right * x + transform.forward * z;
+        // Normalizing keeps diagonal movement at walking speed.
         controller.SimpleMove(direction.normalized * speed);
     }
 
