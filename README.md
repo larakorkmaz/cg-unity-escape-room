@@ -1,10 +1,10 @@
-# The Locked Room — Phase 3B
+# The Locked Room — Phase 3C
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
 ## Play test
 
-1. Press Play and click inside the Game view to capture the mouse. Press Esc to release it and click to resume.
+1. Press Play and click inside the Game view to capture the mouse. Press P to switch projection, Esc to release the mouse and click to resume.
 2. Walk with WASD and look around with the mouse. Check that the walls, door, table and shelves block movement.
 3. Approach the table on the left. Aim the white dot at the coral cube and press E. Its description should replace the prompt for two seconds. Repeat for the jade orb and the brass cylinder on the right shelf.
 4. Look away or walk more than 2.5 meters from the surface. The prompt should disappear. Aim at the exit and press E to see the locked message. The door stays locked and the three placeholders do not change state.
@@ -14,6 +14,60 @@ Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`.
 8. Before collecting the key, try the door again. It should stay locked. Return to the chest, look down at the key and press E. The key disappears and “Exit key collected” appears for two seconds.
 9. Aim at the exit door and press E. The door swings outward. Walk through the doorway to see “You Escaped!”.
 10. Press R on the victory screen. Click inside Game again and check that the symbols, chest, key and door have reset.
+
+## Phase 3C — Texture mapping and camera projection
+
+**Press P** to switch between perspective and orthographic projection. Press P again to switch back. The room starts in perspective. Stand near the starting position and look toward the exit while toggling. Compare the edges of the tabletop, floor tiles and door frame. WASD, mouse look and E still use the same player and camera. The center ray points forward in both views.
+
+| Perspective | Orthographic |
+| --- | --- |
+| ![The room in perspective](Docs/PerspectiveRoom.png) | ![The same camera in orthographic mode](Docs/OrthographicRoom.png) |
+
+[FirstPersonController.cs](Assets/Scripts/FirstPersonController.cs) reads `Keyboard.current` and toggles `Camera.orthographic` once per P press. In perspective, the viewing volume widens with distance and distant objects look smaller. Orthographic rays are parallel, so an object's projected size is independent of its depth. Unity's orthographic size is half the visible height. Here 1.55 gives a height of 3.1 world units. The width depends on the screen aspect ratio. In narrow spaces the orthographic near plane can intersect nearby objects at the edges. Switch back to perspective for close-up navigation.
+
+### Texture coordinates, tiling and offset
+
+UV coordinates tell the GPU where to sample a 2D texture on a mesh. Each vertex stores a horizontal coordinate $u$ and a vertical coordinate $v$. The GPU interpolates these across each triangle. One texture tile spans 0 to 1 along each axis. Repeat wrapping lets the same image continue outside this range.
+
+$$u'=uT_u+O_u,\qquad v'=vT_v+O_v$$
+
+On **Worktable → Top**, inspect [Worktable wood](Assets/TextureMapping/Worktable%20wood.mat). It is a separate copy of the existing URP Lit chest wood material. Tiling $(2,1)$ repeats the planks twice along U and once along V. Offset $(0.25,0.125)$ shifts the sampling origin by a quarter tile horizontally and an eighth vertically. The chest mesh, its Blender UVs and the original material are unchanged.
+
+### Procedural texture and UV scrolling
+
+![Gold and turquoise inlay around the pedestal](Docs/Inlay.png)
+
+Look at the band halfway up **Celestial pedestal → Scrolling inlay**. [ScrollingInlay.cs](Assets/Scripts/ScrollingInlay.cs) generates a 64 × 64 texture once in `Start`. For each pixel it adds the distances to the horizontal and vertical center lines.
+
+$$d=|x-31.5|+|y-31.5|$$
+
+A small distance fills the turquoise center. Distances from 20 through 23 form the gold diamond outline. The script also draws gold borders and connectors, then uploads the pixels with `Apply()`. The saved preview is for the editor. Play Mode creates the texture in memory and uses a separate material instance.
+
+The cylindrical band repeats the tile 12 times around its circumference. Each frame, `Mathf.Repeat(offset + Time.deltaTime * scrollSpeed, 1f)` wraps the horizontal offset into $[0,1)$. At 0.2 tiles per second the pattern advances one tile every five seconds. The cylinder itself stays still. Set **Scroll Speed** to zero to pause the pattern or use a negative speed to reverse it.
+
+### Filtering and mipmaps
+
+Point filtering selects one texel, which shows sharp pixel edges. Bilinear filtering blends four nearby texels within a single mip level. Trilinear filtering blends bilinear samples from two adjacent mip levels. The inlay uses trilinear filtering to reduce shimmer as you walk away.
+
+Mipmaps are progressively smaller versions of a texture. The inlay has seven levels with side lengths of 64, 32, 16, 8, 4, 2 and 1 texel. The GPU chooses a level based on how much texture area a screen pixel covers. Smaller levels help preserve a stable appearance when many texels project onto a single pixel.
+
+### Model, view and projection
+
+For a vertex in local object space, the model-view-projection pipeline is
+
+$$p_{clip}=P\,V\,M\,(x,y,z,1)^T$$
+
+1. **Model** $M$ applies the object's scale, rotation and translation to place it in world space.
+2. **View** $V$ expresses the world relative to the camera. Walking and looking around change this matrix.
+3. **Projection** $P$ maps camera space into clip space. Pressing P changes this matrix while keeping the camera pose.
+4. The GPU clips geometry, divides the clip coordinates by $w$ to obtain normalized device coordinates, and maps them onto the viewport. In perspective, $w$ varies with depth. In orthographic projection it stays constant.
+
+In the project's custom shaders, `TransformObjectToWorld` applies the model transform and `TransformWorldToHClip` applies the view and projection transforms.
+
+### Indoor skybox
+
+The scene uses Unity's **Default-Skybox** with the **Skybox/Procedural** shader. The Main Camera draws the skybox behind the room. The walls and ceiling normally hide it. To demonstrate it, enter Play Mode, temporarily set the Main Camera's **Culling Mask** to **Nothing**, then restore it or stop Play Mode. This isolates the sky without changing the room.
+
 
 ## Phase 3B — Two custom URP shaders
 

@@ -7,13 +7,13 @@ public class FirstPersonController : MonoBehaviour
     [SerializeField] float speed = 3f;
     [SerializeField] float sensitivity = 0.12f;
     CharacterController controller;
-    Transform view;
+    Camera view;
     float pitch;
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
-        view = GetComponentInChildren<Camera>().transform;
+        view = GetComponentInChildren<Camera>();
     }
 
     void Update()
@@ -21,6 +21,9 @@ public class FirstPersonController : MonoBehaviour
         Keyboard keys = Keyboard.current;
         Mouse mouse = Mouse.current;
         if (keys == null || mouse == null) return;
+
+        if (keys.pKey.wasPressedThisFrame)
+            view.orthographic = !view.orthographic;
 
         // Browsers require a user gesture to capture the pointer.
         if (keys.escapeKey.wasPressedThisFrame)
@@ -43,7 +46,7 @@ public class FirstPersonController : MonoBehaviour
         Vector2 look = mouseDelta * sensitivity;
         transform.Rotate(0, look.x, 0);
         pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
-        view.localRotation = Quaternion.Euler(pitch, 0, 0);
+        view.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
     }
 
     void MovePlayer(Keyboard keys)

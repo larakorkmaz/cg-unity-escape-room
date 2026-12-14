@@ -116,7 +116,7 @@ public class CameraInteraction : MonoBehaviour
 
         if (Cursor.lockState != CursorLockMode.Locked)
         {
-            GUI.Box(new Rect(x - 145, y - 14, 290, 28), "Click to play   |   WASD to move   |   Esc to release");
+            GUI.Box(new Rect(x - 180, y - 14, 360, 28), "Click to play  |  WASD move  |  P projection  |  Esc release");
             return;
         }
 
