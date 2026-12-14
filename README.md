@@ -1,4 +1,4 @@
-# The Locked Room — Phase 3C
+# The Locked Room — Phase 4A
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
@@ -14,6 +14,51 @@ Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`.
 8. Before collecting the key, try the door again. It should stay locked. Return to the chest, look down at the key and press E. The key disappears and “Exit key collected” appears for two seconds.
 9. Aim at the exit door and press E. The door swings outward. Walk through the doorway to see “You Escaped!”.
 10. Press R on the victory screen. Click inside Game again and check that the symbols, chest, key and door have reset.
+
+## Phase 4A — Rendering and lighting
+
+![Warm spotlights on the shelves and chest, with cool fill across the room](Docs/RoomLight.png)
+
+### Real-time lights and shadows
+
+Expand **Lighting** in EscapeRoom. The directional light (Cool fill, intensity 0.65) keeps the room readable under the solid ceiling. Four point lights illuminate the pendant, door, window and moving orb. These five lights have shadows disabled. A shadowed point light would need six views to cover all directions.
+
+The Chest accent and Shelf accent spotlights cast real-time shadows. Open the chest and watch the lid shadow move. For a comparison in Play Mode, temporarily set Shelf accent to No Shadows and inspect the shelf edges.
+
+| Setting | Value |
+| --- | --- |
+| Chest / shelf intensity | 9 / 12 |
+| Chest / shelf range | 4.8 / 6 units |
+| Shadow strength and near plane | 0.64 and 0.12 units |
+| Per-light depth bias and normal bias | 0.65 and 0.35 |
+| Shadow distance | 12 units |
+| Additional light shadow atlas | 1024 × 1024, medium tier 512 per spotlight |
+
+Depth bias offsets the depth comparison to reduce speckles from a surface shadowing itself. Normal bias shifts the shadow caster along its surface normal. Too much bias can leave a visible gap between an object and its shadow. PC uses soft shadows. The Mobile profile used by WebGL falls back to hard shadows.
+
+### Baked light and reflections
+
+**Room light probes** contains 36 samples in a 4 × 3 × 3 grid. The Progressive CPU bake includes a warm point light called Baked amber fill (intensity 0.72, range 5.7). Unity stores diffuse lighting at each sample and interpolates nearby samples for renderers using Blend Probes, including the lid. This lets moving objects receive baked light without adding another real-time light. Select the group in Scene view with Gizmos enabled to see the samples.
+
+**Room reflections** captures fixed room surfaces into a baked HDR cubemap with 128 × 128 pixels per face. Box projection uses the room dimensions (8 × 3.4 × 6) to place reflections on nearby glossy surfaces. The intensity is 0.55. Inspect the metal on the [open chest](Docs/LitKey.png) while changing the viewing angle. Moving objects do not update the baked image.
+
+After changing baked lights or fixed scenery, open EscapeRoom and choose **Window → Rendering → Lighting → Generate Lighting**. Save the scene and keep the generated files under Assets/Scenes/EscapeRoom and their metadata together. Use Git LFS when cloning the project.
+
+### Camera and color
+
+Unity uses Linear color space so light contributions add in linear values. Main Camera uses FXAA to smooth visible edges in the final image. MSAA is off. The global Room post-processing volume uses **Assets/Settings/Room Post.asset**.
+
+- Neutral tonemapping compresses bright highlights into the display range.
+- Bloom adds a subtle halo around bright surfaces such as the orb. Threshold is 0.90, intensity 0.16 and scatter 0.5.
+- Color Adjustments uses +0.35 EV exposure, +6 contrast and +5 saturation to keep the clue and key visible.
+
+### Frustum culling and WebGL
+
+Unity skips renderers whose bounds lie entirely outside the camera's viewing volume. Press P to compare the widening perspective frustum with the rectangular orthographic volume. An object hidden behind a wall can still be inside the frustum. Occlusion culling addresses that separate case. The E interaction still uses a physics ray from the camera against colliders.
+
+PC uses Forward+ at full resolution. WebGL uses Mobile Forward with up to four additional lights per object and a 0.8 render scale (about 64% of the full pixel count before upscaling). Limiting shadow casters, baking the reflection once and using FXAA help control rendering cost.
+
+Windows Editor Play Mode checks covered both URP assets, Linear color, baked probe variation, chest reflection assignment, both camera projections, animated UVs, the pedestal and orb, incorrect and correct symbol input, locks, lid, key, door, escape and restart. A browser build still requires Unity Web Build Support.
 
 ## Phase 3C — Texture mapping and camera projection
 
