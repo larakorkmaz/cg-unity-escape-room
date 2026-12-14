@@ -17,7 +17,12 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Material.001
+      name: Chest_Metal.001
+    second: {fileID: 2100000, guid: f45bb5220816b6b4780413cc1b431767, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.002
     second: {fileID: 2100000, guid: 4efcc53012f5e6645873202c9305e59a, type: 2}
   materials:
     materialImportMode: 2
