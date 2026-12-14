@@ -28,7 +28,7 @@ Material:
     - _PulseSpeed: 2.5
     - _RimPower: 1.6
     m_Colors:
-    - _CoreColor: {r: 0.025, g: 0.27999997, b: 0.5, a: 1}
-    - _RimColor: {r: 0.47999996, g: 1, b: 0.96999997, a: 1}
+    - _CoreColor: {r: 0.09411765, g: 0.21960784, b: 0.31764707, a: 1}
+    - _RimColor: {r: 0.49411765, g: 0.8627451, b: 0.8235294, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Shininess: 48
     m_Colors:
-    - _BaseColor: {r: 0.25098038, g: 0.85490197, b: 0.7647059, a: 1}
-    - _SpecColor: {r: 0.9, g: 1, b: 0.97999996, a: 1}
+    - _BaseColor: {r: 0.20784314, g: 0.40392157, b: 0.3529412, a: 1}
+    - _SpecColor: {r: 0.7921569, g: 0.7490196, b: 0.60784316, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

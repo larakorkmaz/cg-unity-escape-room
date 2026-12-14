@@ -2,6 +2,41 @@
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
+## Environment artwork
+
+The original Blender chest anchors the room's palette. Weathered wood, dark metal and rubbed brass recur on the hinged door, shelf, worktable and clockwork cabinet. The geometry, UVs, materials and animations in Assets/Models/Chest are unchanged.
+
+| Before | After |
+| --- | --- |
+| ![Original room](Docs/BeforeRoom.png) | ![Stone floor, plaster and timber](Docs/AfterRoom.png) |
+| ![Original chest corner](Docs/BeforeChest.png) | ![The same chest beside the new shelves](Docs/AfterChest.png) |
+| ![Original doorway](Docs/BeforeExit.png) | ![Panelled door with straps and hardware](Docs/AfterExit.png) |
+| ![Original orb](Docs/BeforeOrb.png) | ![Pedestal under subdued teal light](Docs/AfterOrb.png) |
+
+![Cabinet lantern and pedestal](Docs/AfterBack.png)
+
+### Materials and performance
+
+- URP Lit uses the color map for albedo. Its alpha channel stores smoothness as 1 − roughness, scaled by each material's Smoothness slider. Normal maps use the OpenGL convention and import as Normal Map. The color and normal maps have mipmaps and repeat at the edges.
+- Stone, plaster and timber use 1024 × 1024 maps. The aged metal maps import at 512 × 512. Several surfaces share each texture pair, with different color, metallic and smoothness settings.
+- The bevelled meshes and combined trim are stored in Assets/Environment/Millwork.asset. Door fittings move with the original hinge. Decorative mesh groups have no colliders. The original room boundaries and interaction targets remain in place. The checkerboard inlay renderers are disabled.
+- The wall lantern uses one short-range, shadow-free point light. Only the two existing spotlights cast real-time shadows. The baked probes were regenerated after furnishing the room. No new runtime scripts or post-processing passes are needed.
+
+### Texture sources
+
+Poly Haven publishes these maps under [CC0](https://polyhaven.com/license). The room uses color-adjusted copies with packed smoothness and the supplied normal maps.
+
+| Texture | Artist | Use |
+| --- | --- | --- |
+| [Monastery Stone Floor](https://polyhaven.com/a/monastery_stone_floor) | Amal Kumar | Flagstones and passage |
+| [Grey Plaster 02](https://polyhaven.com/a/grey_plaster_02) | Rob Tuytel | Walls, book covers and coral cube |
+| [Dark Wood](https://polyhaven.com/a/dark_wood) | Dimitrios Savva, Rico Cilliers and Dario Barresi | Ceiling, panelling, cabinetry and door |
+| [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Rob Tuytel | Aged metal, pedestal finish and fittings |
+| [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Dimitrios Savva and Rico Cilliers | Original chest and worktable top |
+
+Screenshots in the phase-by-phase development notes below show earlier versions of the room.
+
+
 ## Phase 5 — Menus and audio
 
 | Main menu | Controls |
@@ -81,13 +116,13 @@ The existing [Open Lid clip](Assets/Models/Chest/Open%20Lid.anim) rotates Lid Hi
 
 ### Real-time lights and shadows
 
-Expand **Lighting** in EscapeRoom. The directional light (Cool fill, intensity 0.65) keeps the room readable under the solid ceiling. Four point lights illuminate the pendant, door, window and moving orb. These five lights have shadows disabled. A shadowed point light would need six views to cover all directions.
+Expand **Lighting** in EscapeRoom. The directional light (Cool fill, intensity 0.47) keeps the room readable under the solid ceiling. Five point lights illuminate the pendant, door, window, cabinet lantern and moving orb. These six lights have shadows disabled. A shadowed point light would need six views to cover all directions.
 
 The Chest accent and Shelf accent spotlights cast real-time shadows. Open the chest and watch the lid shadow move. For a comparison in Play Mode, temporarily set Shelf accent to No Shadows and inspect the shelf edges.
 
 | Setting | Value |
 | --- | --- |
-| Chest / shelf intensity | 9 / 12 |
+| Chest / shelf intensity | 9.6 / 10 |
 | Chest / shelf range | 4.8 / 6 units |
 | Shadow strength and near plane | 0.64 and 0.12 units |
 | Per-light depth bias and normal bias | 0.65 and 0.35 |
@@ -110,7 +145,7 @@ Unity uses Linear color space so light contributions add in linear values. Main 
 
 - Neutral tonemapping compresses bright highlights into the display range.
 - Bloom adds a subtle halo around bright surfaces such as the orb. Threshold is 0.90, intensity 0.16 and scatter 0.5.
-- Color Adjustments uses +0.35 EV exposure, +6 contrast and +5 saturation to keep the clue and key visible.
+- Color Adjustments uses +0.29 EV exposure, +10 contrast and −8 saturation to keep the clue and key visible.
 
 ### Frustum culling and WebGL
 
