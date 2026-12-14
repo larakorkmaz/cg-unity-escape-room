@@ -1,4 +1,4 @@
-# The Locked Room — Phase 4A
+# The Locked Room — Phase 4B
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
@@ -14,6 +14,38 @@ Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`.
 8. Before collecting the key, try the door again. It should stay locked. Return to the chest, look down at the key and press E. The key disappears and “Exit key collected” appears for two seconds.
 9. Aim at the exit door and press E. The door swings outward. Walk through the doorway to see “You Escaped!”.
 10. Press R on the victory screen. Click inside Game again and check that the symbols, chest, key and door have reset.
+
+## Phase 4B — Animation, physics and particles
+
+From spawn, turn around and look to the left of the Star on the back wall. The walnut display runs automatically. There is no new interaction or puzzle.
+
+| Clockwork display | Orb sparks |
+| --- | --- |
+| ![Adventurer walking beside the airborne ball](Docs/Clockwork.png) | ![Cyan particles drifting above the pedestal](Docs/OrbSparks.png) |
+
+### Skeletal animation and the Animator
+
+The miniature Adventurer is a skinned mesh. Each vertex follows one or more bones according to its skin weights. Unity's Humanoid Avatar maps the rig to standard bones such as the hips and knees, so the imported animation clips can pose the mesh.
+
+Select **Clockwork display → Clockwork adventurer** in Play Mode and open **Window → Animation → Animator**. The controller is [Adventurer.controller](Assets/Models/Adventurer/Adventurer.controller).
+
+- **Idle** plays the looping idle clip. [ClockworkWalker.cs](Assets/Scripts/ClockworkWalker.cs) switches the target speed between 0 and 1 every three seconds. MoveTowards changes Speed by two units per second, so each ramp lasts half a second.
+- **Walk** starts when Speed rises above 0.05. Double-click Walk to see the **March** 1D Blend Tree. At Speed 0 it plays Idle, at 0.5 it mixes the two poses equally, and at 1 it plays Walk. Below 0.05 the controller returns to Idle.
+- Root motion is disabled so the figure marches in place on its brass stand.
+
+**Asset credit** — Kenney, [Animated Characters Protagonists](https://kenney.nl/assets/animated-characters-protagonists), version 1.2. The medium character, Adventurer texture and Idle and Walk clips are distributed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The [original license](Assets/Models/Adventurer/License.txt) is included. The URP material, controller and display were set up for this room.
+
+### Gravity, impulse and collision
+
+[BrassBall.cs](Assets/Scripts/BrassBall.cs) applies an upward impulse of 2.8 N·s after one second and every three seconds thereafter. For a 1 kg Rigidbody at rest, the initial vertical speed is impulse divided by mass, or 2.8 m/s. Gravity slows the ball, reverses its motion and brings it back to the plate. The ideal rise is v²/(2g), about 0.40 m. Horizontal motion and rotation are locked to keep the demonstration on the cabinet.
+
+The ball glows during flight. When its Sphere Collider hits the plate's Box Collider, Unity calls OnCollisionEnter and the script restores the brass material. This visible change marks the start of contact without polling for the ball's height. Rigidbody interpolation smooths rendering between physics steps.
+
+### Orb particles and lid keyframes
+
+Look above the celestial pedestal. **Orb sparks** emits 16 small cyan mesh particles per second from a spherical region around the moving orb. World space lets the sparks drift away independently. Negative gravity makes them rise, and the Size over Lifetime curve shrinks them over 0.55–1.2 seconds. The system caps the count at 24 and disables particle shadows.
+
+The existing [Open Lid clip](Assets/Models/Chest/Open%20Lid.anim) rotates Lid Hinge around its local Z axis from 0° at 0 seconds to −100° at 1.2 seconds. Both ends have zero slope, so the lid starts slowly, speeds up and slows to a stop. The final animation event reveals the key.
 
 ## Phase 4A — Rendering and lighting
 
