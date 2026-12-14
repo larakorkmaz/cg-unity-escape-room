@@ -23,7 +23,10 @@ public class CameraInteraction : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
         if (target != null && keyboard != null && keyboard.eKey.wasPressedThisFrame)
+        {
             descriptionUntil = Time.time + 2f;
+            target.Inspect();
+        }
     }
 
     void SetTarget(Collider surface)
