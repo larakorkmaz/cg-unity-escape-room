@@ -1,60 +1,119 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class CameraInteraction : MonoBehaviour
 {
     [SerializeField] float reach = 2.5f;
+    public Inspectable exitKey;
+    public Inspectable exitDoor;
+    public Animator doorAnimator;
+    public BoxCollider exitZone;
+
+    bool hasExitKey;
+    bool escaped;
     Collider lastCollider;
     Inspectable target;
     string prompt;
-    float descriptionUntil;
+    string message;
+    float messageUntil;
 
     void LateUpdate()
     {
+        Keyboard keyboard = Keyboard.current;
+        if (escaped)
+        {
+            if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+                Restart();
+            return;
+        }
+
+        // Opening the door alone does not end the game.
+        if (hasExitKey && exitZone.bounds.Contains(transform.position))
+        {
+            escaped = true;
+            GetComponentInParent<FirstPersonController>().enabled = false;
+            return;
+        }
+
         if (Cursor.lockState != CursorLockMode.Locked)
         {
             SetTarget(null);
             return;
         }
 
-        // Only the closest surface can be inspected.
         Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, reach);
         SetTarget(hit.collider);
 
-        Keyboard keyboard = Keyboard.current;
         if (target != null && keyboard != null && keyboard.eKey.wasPressedThisFrame)
+            Interact();
+    }
+
+    void Interact()
+    {
+        if (target == exitKey)
         {
-            descriptionUntil = Time.time + 2f;
-            target.Inspect();
+            hasExitKey = true;
+            exitKey.gameObject.SetActive(false);
+            SetTarget(null);
+            message = "Exit key collected";
         }
+        else if (target == exitDoor)
+        {
+            if (hasExitKey)
+            {
+                doorAnimator.SetTrigger("Open");
+                message = "Door unlocked";
+            }
+            else
+                message = "Locked. Find the exit key.";
+        }
+        else
+        {
+            target.Inspect();
+            message = target.description;
+        }
+
+        messageUntil = Time.time + 2f;
     }
 
     void SetTarget(Collider surface)
     {
-        // Looking at the same surface needs no new search or prompt text.
         if (surface == lastCollider) return;
         lastCollider = surface;
-        Inspectable previous = target;
         target = null;
-        if (surface != null)
-            target = surface.GetComponentInParent<Inspectable>();
+        if (surface == null) return;
 
-        if (target == previous) return;
-        descriptionUntil = 0f;
-        if (target != null)
-        {
-            string action = target.symbol != null ? "Activate " : "Inspect ";
-            prompt = "[E] " + action + target.name;
-        }
+        target = surface.GetComponentInParent<Inspectable>();
+        if (target == null) return;
+
+        if (target == exitKey)
+            prompt = "[E] Collect exit key";
+        else if (target == exitDoor && hasExitKey)
+            prompt = "[E] Open exit door";
+        else if (target.symbol != null)
+            prompt = "[E] Activate " + target.name;
+        else
+            prompt = "[E] Inspect " + target.name;
+    }
+
+    void Restart()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     void OnGUI()
     {
-        // The HUD only draws text and a crosshair.
         if (Event.current.type != EventType.Repaint) return;
 
         float x = Screen.width / 2f;
         float y = Screen.height / 2f;
+        if (escaped)
+        {
+            GUI.Box(new Rect(x - 125, y - 30, 250, 60), "You Escaped!\n\nPress R to play again");
+            return;
+        }
+
         if (Cursor.lockState != CursorLockMode.Locked)
         {
             GUI.Box(new Rect(x - 145, y - 14, 290, 28), "Click to play   |   WASD to move   |   Esc to release");
@@ -63,9 +122,8 @@ public class CameraInteraction : MonoBehaviour
 
         GUI.DrawTexture(new Rect(x - 2, y - 2, 4, 4), Texture2D.whiteTexture);
         if (target != null)
-        {
-            string message = Time.time < descriptionUntil ? target.description : prompt;
-            GUI.Box(new Rect(x - 125, y + 24, 250, 28), message);
-        }
+            GUI.Box(new Rect(x - 125, y + 24, 250, 28), prompt);
+        if (Time.time < messageUntil)
+            GUI.Box(new Rect(x - 125, y + 56, 250, 28), message);
     }
 }

@@ -6,6 +6,13 @@ public class Inspectable : MonoBehaviour
     public Animator lidAnimator;
     public SymbolPuzzle puzzle;
     public Renderer symbol;
+    public GameObject keyInside;
+
+    // Called by the final keyframe of the chest animation.
+    public void RevealKey()
+    {
+        if (keyInside != null) keyInside.SetActive(true);
+    }
 
     public void Inspect()
     {
