@@ -1,4 +1,4 @@
-# The Locked Room — Phase 2B
+# The Locked Room — Phase 3A
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
@@ -14,6 +14,43 @@ Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`.
 8. Before collecting the key, try the door again. It should stay locked. Return to the chest, look down at the key and press E. The key disappears and “Exit key collected” appears for two seconds.
 9. Aim at the exit door and press E. The door swings outward. Walk through the doorway to see “You Escaped!”.
 10. Press R on the victory screen. Click inside Game again and check that the symbols, chest, key and door have reset.
+
+## Phase 3A demonstration
+
+From the starting position, turn left toward the back-left corner between the Moon and Star. The pedestal is decorative. The gold and turquoise rings tilt with the orb as it travels between the two crystals. One trip takes three seconds and a round trip takes six. The original puzzle, inventory and escape conditions are unchanged.
+
+![The glowing orb and its curved path above the pedestal](Docs/Pedestal.png)
+
+### Procedural cylinder
+
+[ProceduralPedestal.cs](Assets/Scripts/ProceduralPedestal.cs) builds the central column with Unity’s Mesh API. The saved mesh is an Edit Mode preview. In Play Mode, `Awake` calls `CreateCylinder` to build a new mesh and assigns it to the MeshFilter. The gold trim, base and top are separate decorations.
+
+For radius $r$, height $h$ and $N$ segments, the first loop samples the circle from $i=0$ through $N$.
+
+$$u=i/N,\qquad \theta=2\pi u,\qquad x=r\cos\theta,\qquad z=r\sin\theta$$
+
+- **Vertices.** Each angle gives a bottom point $(x,0,z)$ and a top point $(x,h,z)$. The caps reuse the same positions with separate vertices so the rim stays sharp.
+- **Normals.** The wall faces outward along $(\cos\theta,0,\sin\theta)$. The bottom faces down and the top faces up.
+- **UVs.** The wall uses $(u,0)$ and $(u,1)$. The last pair overlaps the first at the seam with $u=1$ instead of $0$. The caps use $((1+\cos\theta)/2,(1+\sin\theta)/2)$ with both centers at $(0.5,0.5)$.
+- **Triangle indices.** The second loop connects neighboring angles with two wall triangles and one triangle on each cap. Reversing the cap winding makes both faces point out. With 40 segments the mesh has $4(40+1)+2=166$ vertices and $4(40)=160$ triangles.
+
+For a live demonstration, select **Celestial pedestal → Cylinder** before entering Play Mode. Change Segments from 40 to 8 and press Play to see the flat sides. Restore 40 after leaving Play Mode.
+
+### Cubic Bézier motion
+
+[BezierOrb.cs](Assets/Scripts/BezierOrb.cs) uses four child transforms in the local space of **Celestial pedestal → Bezier path**. $P_0$ and $P_3$ are endpoints. $P_1$ and $P_2$ control the shape and tilt of the arch. Move a handle in Edit Mode and enter Play Mode to redraw the path.
+
+$$B(t)=(1-t)^3P_0+3(1-t)^2tP_1+3(1-t)t^2P_2+t^3P_3$$
+
+`Point(t)` evaluates this equation. `DrawPath` samples it at 65 evenly spaced parameter values to form 64 visible LineRenderer segments. The orb evaluates the curve directly every frame.
+
+| Transform | Calculation |
+| --- | --- |
+| Position | Add `Time.deltaTime` to elapsed seconds $s$. Use $t=(1-\cos(\pi s/T))/2$ with $T=3$ seconds. This moves $t$ from 0 to 1 and back, easing at both ends. Assign $B(t)$ to the local position. |
+| Rotation | Approximate the forward tangent with $B(t+0.001)-B(t-0.001)$. `Quaternion.LookRotation` aligns the orb’s local forward axis with that tangent. The rings keep their alignment when travel reverses. |
+| Scale | Multiply the original local scale by $1+0.08\sin(4s)$. The orb and rings pulse between 92% and 108% of their starting size. |
+
+The mesh and line are built once at startup. The orb carries a shadow-free point light. Both scripts use Unity runtime APIs and require no external packages.
 
 ## How it works
 
