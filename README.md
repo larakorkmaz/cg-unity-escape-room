@@ -1,4 +1,4 @@
-# The Locked Room — Phase 3A
+# The Locked Room — Phase 3B
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
@@ -14,6 +14,46 @@ Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`.
 8. Before collecting the key, try the door again. It should stay locked. Return to the chest, look down at the key and press E. The key disappears and “Exit key collected” appears for two seconds.
 9. Aim at the exit door and press E. The door swings outward. Walk through the doorway to see “You Escaped!”.
 10. Press R on the victory screen. Click inside Game again and check that the symbols, chest, key and door have reset.
+
+## Phase 3B — Two custom URP shaders
+
+Both shaders are written in HLSL. The vertex functions transform positions and normals into world space. The fragment functions calculate the color of each pixel. The original Orb core and Jade material assets are still available. Only the two sphere renderers use the new materials.
+
+| Animated Fresnel on the moving orb | Lambert and Blinn–Phong on the jade sphere |
+| --- | --- |
+| ![A cyan rim around a dark blue core](Docs/Fresnel.png) | ![Diffuse shading and a bright highlight on the jade sphere](Docs/JadeLighting.png) |
+
+### Animated Fresnel rim
+
+[AnimatedFresnel.shader](Assets/Shaders/AnimatedFresnel.shader) runs on **Celestial pedestal → Bezier path → Arcane orb → Pearl**. Turn left from spawn to see the blue core and pulsing cyan outline. The existing moving point light illuminates nearby surfaces. The shader draws the rim directly on the sphere, so it works without bloom.
+
+Let $N$ be the unit surface normal and $V$ the unit vector from the surface toward the camera. The dot product measures how closely they align. The function $\operatorname{saturate}(x)$ clamps its input to the interval $[0,1]$.
+
+$$F=(1-\operatorname{saturate}(N\cdot V))^p$$
+
+At the center of the sphere, $N\cdot V$ is near one, so the rim contribution is small. Near the silhouette it approaches zero and the rim is brightest. This is a stylized Fresnel approximation. Increasing the exponent $p$ narrows the rim.
+
+$$A(s)=1+0.35\sin(\omega s),\qquad C=C_{core}+2.5\,F\,A(s)\,C_{rim}$$
+
+Unity supplies elapsed seconds $s$ through `_Time.y`. The default sharpness is $p=1.6$ and the pulse speed is $\omega=2.5$ radians per second. In the material Inspector, set **Pulse speed** to zero to isolate the viewing-angle effect. Restore 2.5 afterward.
+
+### Lambert diffuse and Blinn–Phong specular
+
+[LambertBlinnPhong.shader](Assets/Shaders/LambertBlinnPhong.shader) runs on **Jade orb** on the worktable. Walk sideways while looking at the sphere. The bright highlight moves with your viewpoint while the broad diffuse shading follows the lamps.
+
+For each light, $L$ points from the surface toward the light. The shader computes Lambert diffuse $D$ from the normal and light direction. The Blinn–Phong halfway vector $H$ lies between the light and view directions.
+
+$$D=\max(0,N\cdot L),\qquad H=\frac{L+V}{\lVert L+V\rVert}$$
+
+$$S=\max(0,N\cdot H)^k,\qquad C_{light}=a\,I\,(C_{base}D+C_{spec}S)$$
+
+The shader skips the direct contribution when the surface faces away from the light. It uses `SafeNormalize` to handle opposite light and view vectors. The light color and intensity are $I$, and $a$ is the attenuation supplied by URP. Increasing **Shininess** $k$ makes the highlight smaller and sharper. Its default is 48.
+
+The final color adds ambient lighting from `SampleSH` to the contributions of the directional light and nearby point and spot lights. URP supplies the light data and selects nearby lights. The custom `ShadeLight` function computes both dot products and the highlight itself.
+
+### Shader verification
+
+Unity compiled the Windows Direct3D and WebGL GLES3 variants. Chrome compiled and linked the generated GLSL ES 3.00 vertex and fragment stages in WebGL 2, including both jade lighting variants. The isolated browser test used the generated code’s standard uniform-block layout option for WebGL. Testing the complete Unity Web player still requires Web Build Support.
 
 ## Phase 3A demonstration
 
