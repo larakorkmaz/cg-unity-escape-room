@@ -1,10 +1,38 @@
-# The Locked Room — Phase 4B
+# The Locked Room — Phase 5
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
+## Phase 5 — Menus and audio
+
+| Main menu | Controls |
+| --- | --- |
+| ![Main menu](Docs/MainMenu.png) | ![Controls](Docs/Controls.png) |
+
+Choose **Play** to enter the room or **Controls** to review the keys. The pause menu offers Resume, Restart and Main Menu. Restart begins a fresh attempt immediately. Main Menu discards the current attempt and returns to the title screen.
+
+| Input | Action |
+| --- | --- |
+| WASD | Walk |
+| Mouse | Look around |
+| E | Interact with the object under the crosshair |
+| P | Toggle perspective and orthographic projection |
+| Esc | Pause, resume or close Controls |
+| R | Restart after escaping |
+
+[GameMenu.cs](Assets/Scripts/GameMenu.cs) controls the cursor, player input and time scale. Menus release the pointer and freeze game time. Play and Resume request pointer lock. Click the game view if the browser or Editor needs another click to capture the mouse. [MenuPanel.cs](Assets/Scripts/MenuPanel.cs) draws the controls using Unity's OnGUI. Quit exits a desktop build and stops Play Mode in the Editor. The WebGL menu tells the player to close the tab.
+
+### Audio credits
+
+All six [WAV files](Assets/Audio) were synthesized for The Locked Room from sine waves and filtered noise. No third-party recordings or music were used.
+
+- Room is a 16-second loop with a low drone and soft air noise. The Ambience slider starts at 25% and saves its setting with PlayerPrefs.
+- Symbol plays a short chime for a selection. Chest and Door combine latch sounds with creaks. Key plays a bright metallic chime, and Victory plays an ascending chord when the player crosses the exit.
+- A separate AudioSource plays the effects, so lowering ambience leaves the cues audible.
+
+
 ## Play test
 
-1. Press Play and click inside the Game view to capture the mouse. Press P to switch projection, Esc to release the mouse and click to resume.
+1. Enter Play Mode. Check Controls, then Back. Adjust Ambience and select Play. Press P twice. Press Esc and verify the orb pauses, then select Resume.
 2. Walk with WASD and look around with the mouse. Check that the walls, door, table and shelves block movement.
 3. Approach the table on the left. Aim the white dot at the coral cube and press E. Its description should replace the prompt for two seconds. Repeat for the jade orb and the brass cylinder on the right shelf.
 4. Look away or walk more than 2.5 meters from the surface. The prompt should disappear. Aim at the exit and press E to see the locked message. The door stays locked and the three placeholders do not change state.
@@ -13,7 +41,7 @@ Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`.
 7. Check that the lid stays closed when the last symbol turns green. Inspect the chest to open it. The gold key appears on the tray when the lid finishes opening.
 8. Before collecting the key, try the door again. It should stay locked. Return to the chest, look down at the key and press E. The key disappears and “Exit key collected” appears for two seconds.
 9. Aim at the exit door and press E. The door swings outward. Walk through the doorway to see “You Escaped!”.
-10. Press R on the victory screen. Click inside Game again and check that the symbols, chest, key and door have reset.
+10. Press R on the victory screen. Check that the symbols, chest, key and door have reset.
 
 ## Phase 4B — Animation, physics and particles
 

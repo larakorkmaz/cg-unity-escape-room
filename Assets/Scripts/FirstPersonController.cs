@@ -26,8 +26,6 @@ public class FirstPersonController : MonoBehaviour
             view.orthographic = !view.orthographic;
 
         // Browsers require a user gesture to capture the pointer.
-        if (keys.escapeKey.wasPressedThisFrame)
-            Cursor.lockState = CursorLockMode.None;
         if (Cursor.lockState != CursorLockMode.Locked)
         {
             if (mouse.leftButton.wasPressedThisFrame)
@@ -56,10 +54,5 @@ public class FirstPersonController : MonoBehaviour
         Vector3 direction = transform.right * x + transform.forward * z;
         // Normalizing keeps diagonal movement at walking speed.
         controller.SimpleMove(direction.normalized * speed);
-    }
-
-    void OnDisable()
-    {
-        Cursor.lockState = CursorLockMode.None;
     }
 }

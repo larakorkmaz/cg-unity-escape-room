@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class CameraInteraction : MonoBehaviour
 {
@@ -10,8 +9,13 @@ public class CameraInteraction : MonoBehaviour
     public Animator doorAnimator;
     public BoxCollider exitZone;
 
+    public GameMenu menu;
+    public AudioSource effects;
+    public AudioClip symbolSound, chestSound, keySound, doorSound, victorySound;
+
     bool hasExitKey;
-    bool escaped;
+    bool chestOpened;
+    bool doorOpened;
     Collider lastCollider;
     Inspectable target;
     string prompt;
@@ -21,18 +25,11 @@ public class CameraInteraction : MonoBehaviour
     void LateUpdate()
     {
         Keyboard keyboard = Keyboard.current;
-        if (escaped)
-        {
-            if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
-                Restart();
-            return;
-        }
-
         // Opening the door alone does not end the game.
         if (hasExitKey && exitZone.bounds.Contains(transform.position))
         {
-            escaped = true;
-            GetComponentInParent<FirstPersonController>().enabled = false;
+            effects.PlayOneShot(victorySound);
+            menu.Victory();
             return;
         }
 
@@ -54,6 +51,7 @@ public class CameraInteraction : MonoBehaviour
         if (target == exitKey)
         {
             hasExitKey = true;
+            effects.PlayOneShot(keySound);
             exitKey.gameObject.SetActive(false);
             SetTarget(null);
             message = "Exit key collected";
@@ -62,7 +60,12 @@ public class CameraInteraction : MonoBehaviour
         {
             if (hasExitKey)
             {
-                doorAnimator.SetTrigger("Open");
+                if (!doorOpened)
+                {
+                    doorOpened = true;
+                    effects.PlayOneShot(doorSound);
+                    doorAnimator.SetTrigger("Open");
+                }
                 message = "Door unlocked";
             }
             else
@@ -70,6 +73,14 @@ public class CameraInteraction : MonoBehaviour
         }
         else
         {
+            if (target.symbol != null && !target.puzzle.Solved)
+                effects.PlayOneShot(symbolSound);
+
+            if (target.lidAnimator != null && target.puzzle != null && target.puzzle.Solved && !chestOpened)
+            {
+                effects.PlayOneShot(chestSound);
+                chestOpened = true;
+            }
             target.Inspect();
             message = target.description;
         }
@@ -97,26 +108,15 @@ public class CameraInteraction : MonoBehaviour
             prompt = "[E] Inspect " + target.name;
     }
 
-    void Restart()
-    {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint) return;
 
         float x = Screen.width / 2f;
         float y = Screen.height / 2f;
-        if (escaped)
-        {
-            GUI.Box(new Rect(x - 125, y - 30, 250, 60), "You Escaped!\n\nPress R to play again");
-            return;
-        }
-
         if (Cursor.lockState != CursorLockMode.Locked)
         {
-            GUI.Box(new Rect(x - 180, y - 14, 360, 28), "Click to play  |  WASD move  |  P projection  |  Esc release");
+            GUI.Box(new Rect(x - 180, y - 14, 360, 28), "Click to play  |  WASD move  |  P projection  |  Esc pause");
             return;
         }
 
