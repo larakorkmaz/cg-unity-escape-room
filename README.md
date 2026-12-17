@@ -1,6 +1,45 @@
 # The Locked Room
 
-**[Play The Locked Room in your browser](https://the-locked-room-larakorkmaz.vercel.app/)**
+**Ece Lara Korkmaz** · Individual project · International Balkan University · Computer Graphics · Winter 2026–27
+
+Student ID — [add in the private university submission]
+
+[Play WebGL](https://the-locked-room-larakorkmaz.vercel.app/) · [Windows x64 release](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0) · [Watch the demo](https://youtu.be/gqK0Xkp6R7g) · [Download MP4](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4) · [Presentation](Docs/The-Locked-Room.pdf) · [Submission checklist](Docs/Submission.md)
+
+The Locked Room is a first-person escape game built in Unity 6000.3.21f1 with URP. A clue beside the door gives the order of three symbols. A mistake resets the sequence. Solving it unlocks a chest modeled and UV-unwrapped in Blender. The player takes the key and walks through the exit. The final design has one sequence puzzle followed by two interactions. The original proposal described three separate puzzles.
+
+![Room from the starting position](Docs/Gameplay/Hall.png)
+
+| Procedural pedestal and orb | Open chest and exit key |
+| --- | --- |
+| ![Orb](Docs/Gameplay/Magic.png) | ![Key](Docs/Gameplay/Gold.png) |
+
+<details><summary>Watch the lid open</summary>
+
+![Eased hinge movement](Docs/Gameplay/Hinge.gif)
+
+</details>
+
+## Quick start
+
+Extract the entire [Windows ZIP](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-v1.0-Windows-x64.zip) and launch **The Locked Room.exe** beside its data directory. Choose Play. Walk with **WASD**, turn with the **mouse**, interact with **E**, switch projection with **P**, pause with **Esc** and restart with **R** after escaping. Quit exits Windows. Close the tab to leave WebGL.
+
+## Contributions and AI disclosure
+
+Ece Lara Korkmaz directed the project, created and revised the original Blender chest and UVs, and manually tested gameplay. OpenAI ChatGPT and Codex provided substantial assistance, including generating and revising C# and HLSL, integrating assets, configuring the room, synthesizing sounds, debugging, running automated tests, deploying WebGL and preparing the documentation, slides and captioned recording. The implementation includes AI-generated code. The technical notes below describe what runs in the project.
+
+Poly Haven and Kenney asset credits and licenses appear in the relevant sections below. The [package inventory](Docs/Packages.md) identifies Unity dependencies. The demo uses the public game with automated keyboard and camera inputs, game audio and a labeled still of the clockwork display.
+
+## Rebuild on Windows
+
+Install Git LFS, clone the repository and run `git lfs pull`. Check out v1.0 and run `git lfs pull` again for that revision. Install Unity 6000.3.21f1 with Windows support. With the Editor closed, run this from the repository root in PowerShell using an empty output directory.
+
+```powershell
+$env:LOCKED_ROOM_OUTPUT = Join-Path $env:TEMP 'LockedRoom-v1'
+& "$env:ProgramFiles\Unity\Hub\Editor\6000.3.21f1\Editor\Unity.exe" -batchmode -quit -buildTarget Win64 -projectPath "$PWD" -executeMethod WindowsRelease.Build -logFile "$env:TEMP\LockedRoom-build.log"
+```
+
+[WindowsRelease.cs](Assets/Editor/WindowsRelease.cs) builds EscapeRoom alone and restores the product settings afterward. For WebGL, install Web Build Support, switch Build Profiles to Web, build the same scene with Brotli and serve the output over HTTP with the headers below.
 
 Use a desktop browser with WebGL 2, a keyboard and a mouse. No sign-in is required. Choose **Play** and click inside the room if the mouse is still visible. Use **WASD** to walk, the **mouse** to look around, **E** to interact and **Esc** to pause.
 
@@ -220,7 +259,7 @@ In the project's custom shaders, `TransformObjectToWorld` applies the model tran
 
 ### Indoor skybox
 
-The scene uses Unity's **Default-Skybox** with the **Skybox/Procedural** shader. The Main Camera draws the skybox behind the room. The walls and ceiling normally hide it. To demonstrate it, enter Play Mode, temporarily set the Main Camera's **Culling Mask** to **Nothing**, then restore it or stop Play Mode. This isolates the sky without changing the room.
+The v1.0 scene and Windows build use [Evening.mat](Assets/Environment/Evening.mat) with Skybox/Panoramic. Evening.exr is a 1024 × 512 equirectangular HDR capture of the original Unity procedural sky. The existing WebGL deployment and its recording still use the original procedural sky. The Main Camera draws the skybox behind the room. The walls and ceiling normally hide it. To demonstrate it, enter Play Mode, temporarily set the Main Camera's **Culling Mask** to **Nothing**, then restore it or stop Play Mode. This isolates the sky without changing the room.
 
 
 ## Phase 3B — Two custom URP shaders
@@ -311,7 +350,21 @@ The Symbol Puzzle scene object stores the three symbol renderers in solution ord
 
 For a browser test, install Web Build Support for this Editor version in Unity Hub. Select Web in File > Build Profiles, switch platform and use Build And Run. Click inside the game before testing mouse look.
 
-## Computer Graphics requirements demonstrated
+## Course evidence by topic
+
+| Topic | Mandatory implementation and where to verify it |
+| --- | --- |
+| Transformations | Lid hierarchy and local rotation, player and camera transforms, scaled and rotating orb driven by delta time, P toggle and MVP math. BezierOrb uses LookRotation to build a quaternion from the tangent. This avoids accumulating three Euler rotations whose axes can align and lose a degree of freedom. |
+| Modeling | Original Blender source and FBX, ProceduralPedestal mesh vertices, indices, normals and UVs, cubic polynomial and four control points in BezierOrb. See the geometry caveat in the checklist. |
+| Textures | Chest UVs and PBR maps, table tiling and offset, generated scrolling inlay, filtering, mip chains and panoramic sky in the final scene. |
+| Shaders | Two custom URP passes in Assets/Shaders, manual diffuse and specular lighting, URP Lit normal maps on wood and emissive key material. |
+| Rendering | Three light types, tuned spotlight shadows, baked light and reflection probes, Linear color, FXAA, Neutral tonemapping, bloom, camera ray and automatic frustum culling. See the deployment measurements above. |
+| Animation and simulation | Two eased hinge clips, Humanoid Animator with Idle and Walk and a 1D blend tree, Rigidbody gravity, impulse, OnCollisionEnter and orb particles. |
+| Interaction | Input System, inspection, puzzle state, chest, key, exit trigger, menus, cursor control, restart and audio. |
+
+**Optional work.** PC_Renderer enables screen-space ambient occlusion. No credit is claimed for vertex displacement, a custom follow camera, CSG, sculpting, voxels, LOD, RenderTexture effects, decals, terrain blending, parallax, tessellation, wrap lighting, comparison or debug toggles, IK, cloth, springs, AI navigation or ML agents.
+
+### Chest and door evidence
 
 | Topic | Evidence in the project |
 | --- | --- |
