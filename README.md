@@ -4,7 +4,7 @@
 
 Student ID — [add in the private university submission]
 
-[Play WebGL](https://the-locked-room-larakorkmaz.vercel.app/) · [Windows x64 release](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0) · [Watch the demo](https://youtu.be/gqK0Xkp6R7g) · [Download MP4](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4) · [Presentation](Docs/The-Locked-Room.pdf) · [Submission checklist](Docs/Submission.md)
+[Play WebGL](https://the-locked-room-larakorkmaz.vercel.app/) · [Windows x64 release](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0) · [Watch the demo](https://youtu.be/crgrwqurdFw) · [Download MP4](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4) · [Presentation](Docs/The-Locked-Room.pdf) · [Submission checklist](Docs/Submission.md)
 
 The Locked Room is a first-person escape game built in Unity 6000.3.21f1 with URP. A clue beside the door gives the order of three symbols. A mistake resets the sequence. Solving it unlocks a chest modeled and UV-unwrapped in Blender. The player takes the key and walks through the exit. The final design has one sequence puzzle followed by two interactions. The original proposal described three separate puzzles.
 
@@ -28,7 +28,7 @@ Extract the entire [Windows ZIP](https://github.com/larakorkmaz/cg-unity-escape-
 
 Ece Lara Korkmaz directed the project, created and revised the original Blender chest and UVs, and manually tested gameplay. OpenAI ChatGPT and Codex provided substantial assistance, including generating and revising C# and HLSL, integrating assets, configuring the room, synthesizing sounds, debugging, running automated tests, deploying WebGL and preparing the documentation, slides and captioned recording. The implementation includes AI-generated code. The technical notes below describe what runs in the project.
 
-Poly Haven and Kenney asset credits and licenses appear in the relevant sections below. The [package inventory](Docs/Packages.md) identifies Unity dependencies. The demo uses the public game with automated keyboard and camera inputs, game audio and a labeled still of the clockwork display.
+Poly Haven and Kenney asset credits and licenses appear in the relevant sections below. The [package inventory](Docs/Packages.md) identifies Unity dependencies. Ece Lara Korkmaz recorded the WebGL playthrough manually. The 1080p60 edit adds short technique labels. The capture was silent, so the soundtrack was reconstructed from the game’s own ambience and effects.
 
 ## Rebuild on Windows
 

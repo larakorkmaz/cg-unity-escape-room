@@ -5,7 +5,7 @@
 - [x] [Source on main](https://github.com/larakorkmaz/cg-unity-escape-room) with [README](../README.md), controls, formulas, package and asset credits, AI disclosure and topic mapping.
 - [x] [Play online](https://the-locked-room-larakorkmaz.vercel.app/) in desktop Chrome. Fresh browser sessions passed the one-minute and 30 FPS targets on the test PC. The live export predates the panoramic sky conversion. Vercel hosts it outside the three examples listed in the course handout.
 - [x] [Windows x64 ZIP](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-v1.0-Windows-x64.zip) from [v1.0](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0). SHA-256 `e1696075fd71517f79c8627bdddef0ac46fc350fb2f80de482a7e1ff32b6ec28`.
-- [x] [Unlisted gameplay demo](https://youtu.be/gqK0Xkp6R7g) and [MP4 backup](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4). Runtime 2 minutes 13 seconds. Includes the solution.
+- [x] [Unlisted gameplay demo](https://youtu.be/crgrwqurdFw) and [MP4 backup](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4). Runtime 2 minutes at 1920 × 1080 and 60 FPS. Includes the solution.
 - [x] [Presentation](The-Locked-Room.pdf) with eight slides, one for each of the six lecture topics plus introduction and walkthrough.
 - [x] [Gameplay screenshots and GIF](Gameplay/) including the starting view, projection comparison, pedestal, open chest and victory.
 - [x] [Blender source](../SourceArt/Chest/Chest.blend) and [FBX](../Assets/Models/Chest/Chest.fbx) match the artist's originals by SHA-256. Git LFS tracks both. Use a Git clone with LFS for source assets.
@@ -14,7 +14,7 @@
 
 Unity 6000.3.21f1 reported a successful Windows x64 build with zero errors. The ZIP passed CRC verification and all 183 extracted files matched the build by SHA-256. Debug-only output was excluded. The extracted player ran at 1440 × 900. The automated run selected Play, toggled projection, walked and looked around, activated Moon → Sun → Star, opened the lid, took the key, opened the door, reached [victory](Gameplay/Win.png), restarted and paused. The player log contained no exceptions or errors.
 
-The separate WebGL capture follows the complete solution with game sound. The demo shows the projection change around 0:16, jade and orb around 0:24–0:40, a still of the clockwork exhibit at 0:41–0:53, symbol selection from 1:07 and the chest and escape from 1:38. It does not show every implementation detail. Demonstrate the live Animator blend, brass ball landing, hidden sky, shader code, probe data and mesh generation in Unity using the README.
+The final WebGL demo uses a manual recording with synchronized sounds from the game. Watch the projection change at 0:28, pedestal and orb at 0:35, animated figure and physics at 0:54, clue and symbols at 1:13, lid at 1:25, door at 1:34 and victory near 1:49. The recording shows the effects in play. Demonstrate the live Animator blend, brass ball landing, hidden sky, shader code, probe data and mesh generation in Unity using the README.
 
 ## Audit and remaining review
 
