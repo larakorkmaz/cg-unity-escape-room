@@ -1,4 +1,18 @@
-# The Locked Room — Phase 5
+# The Locked Room
+
+**[Play The Locked Room in your browser](https://the-locked-room-larakorkmaz.vercel.app/)**
+
+Use a desktop browser with WebGL 2, a keyboard and a mouse. No sign-in is required. Choose **Play** and click inside the room if the mouse is still visible. Use **WASD** to walk, the **mouse** to look around, **E** to interact and **Esc** to pause.
+
+## Phase 7A — Public WebGL deployment
+
+The site serves the existing Unity 6000.3.21f1 build. [Vercel header configuration](Deployment/vercel.json) belongs alongside the exported index.html. It sets Brotli encoding on the compressed files and serves WebAssembly as `application/wasm`, JavaScript as `application/javascript` and game data as `application/octet-stream`. All 17 deployed files matched the local export by size and SHA-1.
+
+In two fresh Chrome sessions, the Play button appeared **8.63 s** and **8.36 s** after navigation, including the Unity splash. Three walking and turning samples measured **198–200 FPS** at 960 × 600 in headless Chrome 158 on an RTX 4070 Ti. These are browser frames with WebGL draw calls. Results depend on hardware and network conditions.
+
+The public test covered Controls, pause and resume, both projections, the symbol sequence, chest, key, door, victory and restart. Web Audio measurements confirmed the ambience slider and interaction sounds.
+
+## Open in Unity
 
 Open the project in Unity 6000.3.21f1 and load `Assets/Scenes/EscapeRoom.unity`. The original SampleScene is still available. EscapeRoom is the only scene enabled in the shared build settings.
 
@@ -153,7 +167,7 @@ Unity skips renderers whose bounds lie entirely outside the camera's viewing vol
 
 PC uses Forward+ at full resolution. WebGL uses Mobile Forward with up to four additional lights per object and a 0.8 render scale (about 64% of the full pixel count before upscaling). Limiting shadow casters, baking the reflection once and using FXAA help control rendering cost.
 
-Windows Editor Play Mode checks covered both URP assets, Linear color, baked probe variation, chest reflection assignment, both camera projections, animated UVs, the pedestal and orb, incorrect and correct symbol input, locks, lid, key, door, escape and restart. A browser build still requires Unity Web Build Support.
+Windows Editor Play Mode checks covered both URP assets, Linear color, baked probe variation, chest reflection assignment, both camera projections, animated UVs, the pedestal and orb, incorrect and correct symbol input, locks, lid, key, door, escape and restart.
 
 ## Phase 3C — Texture mapping and camera projection
 
@@ -247,7 +261,7 @@ The final color adds ambient lighting from `SampleSH` to the contributions of th
 
 ### Shader verification
 
-Unity compiled the Windows Direct3D and WebGL GLES3 variants. Chrome compiled and linked the generated GLSL ES 3.00 vertex and fragment stages in WebGL 2, including both jade lighting variants. The isolated browser test used the generated code’s standard uniform-block layout option for WebGL. Testing the complete Unity Web player still requires Web Build Support.
+Unity compiled the Windows Direct3D and WebGL GLES3 variants. Chrome compiled and linked the generated GLSL ES 3.00 vertex and fragment stages in WebGL 2, including both jade lighting variants. The isolated browser test used the generated code’s standard uniform-block layout option for WebGL. The complete game also passed a Chrome playthrough on the public deployment.
 
 ## Phase 3A demonstration
 
