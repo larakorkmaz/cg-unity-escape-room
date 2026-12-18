@@ -26,7 +26,7 @@ Extract the entire [Windows ZIP](https://github.com/larakorkmaz/cg-unity-escape-
 
 ## Contributions and AI disclosure
 
-Ece Lara Korkmaz directed the project, created and revised the original Blender chest and UVs, and manually tested gameplay. OpenAI ChatGPT and Codex provided substantial assistance, including generating and revising C# and HLSL, integrating assets, configuring the room, synthesizing sounds, debugging, running automated tests, deploying WebGL and preparing the documentation, slides and captioned recording. The implementation includes AI-generated code. The technical notes below describe what runs in the project.
+Ece Lara Korkmaz directed the project, modeled and UV-mapped the treasure chest in Blender, and manually tested gameplay. ChatGPT and Codex assisted with code generation and corrections, debugging, asset integration, testing, deployment and technical documentation.
 
 Poly Haven and Kenney asset credits and licenses appear in the relevant sections below. The [package inventory](Docs/Packages.md) identifies Unity dependencies. Ece Lara Korkmaz recorded the WebGL playthrough manually. The 1080p60 edit adds short technique labels. The capture was silent, so the soundtrack was reconstructed from the game’s own ambience and effects.
 
