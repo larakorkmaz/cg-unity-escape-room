@@ -4,7 +4,7 @@
 
 Student ID — [add in the private university submission]
 
-[Play WebGL](https://the-locked-room-larakorkmaz.vercel.app/) · [Windows x64 release](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0) · [Watch the demo](https://youtu.be/crgrwqurdFw) · [Download MP4](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4) · [Presentation](Docs/The-Locked-Room.pdf) · [Submission checklist](Docs/Submission.md)
+[Play WebGL (GitHub Pages)](https://larakorkmaz.github.io/cg-unity-escape-room/) · [Play WebGL (Vercel backup)](https://the-locked-room-larakorkmaz.vercel.app/) · [Windows x64 release](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0) · [Watch the demo](https://youtu.be/crgrwqurdFw) · [Download MP4](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4) · [Presentation](Docs/The-Locked-Room.pdf) · [Submission checklist](Docs/Submission.md)
 
 The Locked Room is a first-person escape game built in Unity 6000.3.21f1 with URP. A clue beside the door gives the order of three symbols. A mistake resets the sequence. Solving it unlocks a chest modeled and UV-unwrapped in Blender. The player takes the key and walks through the exit. The final design has one sequence puzzle followed by two interactions. The original proposal described three separate puzzles.
 
