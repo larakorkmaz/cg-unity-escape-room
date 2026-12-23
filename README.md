@@ -1,8 +1,6 @@
 # The Locked Room
 
-**Ece Lara Korkmaz** · Individual project · International Balkan University · Computer Graphics · Winter 2026–27
-
-Student ID — [add in the private university submission]
+**Ece Lara Korkmaz** · Individual project · International Balkan University · Computer Graphics 
 
 [Play WebGL (GitHub Pages)](https://larakorkmaz.github.io/cg-unity-escape-room/) · [Play WebGL (Vercel backup)](https://the-locked-room-larakorkmaz.vercel.app/) · [Windows x64 release](https://github.com/larakorkmaz/cg-unity-escape-room/releases/tag/v1.0) · [Watch the demo](https://youtu.be/crgrwqurdFw) · [Download MP4](https://github.com/larakorkmaz/cg-unity-escape-room/releases/download/v1.0/The-Locked-Room-Demo.mp4) · [Presentation](Docs/The-Locked-Room.pdf) · [Submission checklist](Docs/Submission.md)
 
